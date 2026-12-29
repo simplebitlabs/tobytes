@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 
 import { base64ToBytes } from './input'
 import { isValidUTF8, doubleEncodedUTF8 } from './utf8'
@@ -65,8 +65,8 @@ test('isValidUTF8', () => {
   expect(isValidUTF8([0xf4, 0x8f, 0xbf, 0xbf])).toBe(true)
 })
 
-test('isValidUTF8_fastcheck', () => {
-  fc.assert(
+test('isValidUTF8_fastcheck', async () => {
+  await fc.assert(
     fc.property(fc.string({ size: 'medium', unit: 'grapheme' }), (data) => {
       const bytes = new TextEncoder().encode(data)
       const valid = isValidUTF8(bytes)
@@ -131,8 +131,8 @@ test('autodetectDoubleEncoded', () => {
   }
 })
 
-test('autodetectDoubleEncoded_fastcheck', () => {
-  fc.assert(
+test('autodetectDoubleEncoded_fastcheck', async () => {
+  await fc.assert(
     fc.property(fc.string({ minLength: 1, size: 'medium', unit: 'grapheme' }), (data) => {
       const asciiOnly = [...data].every((c) => (c.codePointAt(0) ?? -1) < 128)
       expect(doubleEncodedUTF8(e(data))).toBe(false)
